@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "happywan"
+version = "1.0.0"
+description = "Zero-dependency Python 3.9+ SDK, CLI, and schema validator for Alibaba HappyWan (Wan 4.0) 2-45s multimodal AI video generation with native synced audio, First/Last-Frame control, 70-asset references, and 1080p video edit/extend."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [
+  { name = "APIMODELS", email = "support@apimodels.app" }
+]
+keywords = [
+  "happywan",
+  "happywan-prime",
+  "wan-4",
+  "wan-video",
+  "ai-video",
+  "text-to-video",
+  "image-to-video",
+  "video-editing",
+  "apimodels"
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Video",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://apimodels.app/docs/happywan"
+Documentation = "https://apimodels.app/happywan-guide"
+Playground = "https://happywan4.video"
+Repository = "https://github.com/apimodels/happywan-sdk"
+Issues = "https://github.com/apimodels/happywan-sdk/issues"
+
+[project.scripts]
+happywan = "happywan:main"
+
+[tool.setuptools]
+package-dir = { "" = "python" }
+py-modules = ["happywan"]
