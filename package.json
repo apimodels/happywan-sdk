@@ -1,0 +1,52 @@
+{
+  "name": "happywan-api",
+  "version": "1.0.0",
+  "description": "Zero-dependency TypeScript/Node.js & Python SDK, CLI, and schema validator for HappyWan (Wan 4.0) 2-45s multimodal AI video generation with native synced audio, First/Last-Frame control, 70-asset references, and 1080p video edit/extend.",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    }
+  },
+  "bin": {
+    "happywan": "./src/index.mjs"
+  },
+  "files": [
+    "src",
+    "python",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node ./src/index.mjs --self-test && python3 ./python/happywan.py --self-test"
+  },
+  "keywords": [
+    "happywan",
+    "happywan-preview",
+    "wan-4",
+    "wan-video",
+    "ai-video-generator",
+    "text-to-video",
+    "image-to-video",
+    "last-frame-video",
+    "video-generation-api",
+    "apimodels",
+    "happywan4"
+  ],
+  "homepage": "https://happywan4.video",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stimQQ/happywan-api.git"
+  },
+  "bugs": {
+    "url": "https://github.com/stimQQ/happywan-api/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}
