@@ -22,7 +22,9 @@ export const HAPPYWAN_RATIOS = Object.freeze([
 
 export const HAPPYWAN_RESOLUTIONS = Object.freeze(['480P', '720P', '1080P']);
 export const HAPPYWAN_TASK_TYPES = Object.freeze(['auto', 'reference', 'edit', 'extend']);
-export const DEFAULT_BASE_URL = 'https://api.apimodels.app/api/v1/video/generations';
+export const HAPPYWAN_MODELS = Object.freeze(['happywan', 'happywan-prime', 'happywan-preview']);
+export const MAX_PROMPT_LENGTH = 25000;
+export const DEFAULT_BASE_URL = 'https://api.apimodels.app/v1/video/generations';
 
 export class HappyWanValidationError extends Error {
   constructor(message) {
@@ -49,11 +51,19 @@ export function validateHappyWanPayload(input) {
     }
   }
 
-  if (typeof input.prompt !== 'string' || input.prompt.trim().length === 0) {
-    throw new HappyWanValidationError('`prompt` is required and must be a non-empty string (up to 2,000 characters).');
+  const hasMedia = Boolean(
+    input.first_frame_url ||
+      input.image_url ||
+      input.last_frame_url ||
+      (input.reference_image_urls && input.reference_image_urls.length > 0) ||
+      (input.reference_video_urls && input.reference_video_urls.length > 0) ||
+      (input.reference_audio_urls && input.reference_audio_urls.length > 0),
+  );
+  if (!hasMedia && (typeof input.prompt !== 'string' || input.prompt.trim().length === 0)) {
+    throw new HappyWanValidationError('`prompt` is required when no input media is supplied (up to 25,000 characters).');
   }
-  if (input.prompt.length > 2000) {
-    throw new HappyWanValidationError(`\`prompt\` exceeds 2,000 characters (got ${input.prompt.length}).`);
+  if (typeof input.prompt === 'string' && input.prompt.length > MAX_PROMPT_LENGTH) {
+    throw new HappyWanValidationError(`\`prompt\` exceeds 25,000 characters (got ${input.prompt.length}).`);
   }
 
   const resolution = String(input.resolution ?? '720P').toUpperCase();
@@ -122,7 +132,12 @@ export function validateHappyWanPayload(input) {
 
   if (taskType === 'extend') {
     if (refVideos.length === 0) {
-      throw new HappyWanValidationError('`reference_task_type: "extend"` requires at least one URL in `reference_video_urls`.');
+      throw new HappyWanValidationError('`reference_task_type: "extend"` requires 1–10 URLs in `reference_video_urls`.');
+    }
+    if (refImages.length > 0 || refAudios.length > 0) {
+      throw new HappyWanValidationError(
+        '`reference_task_type: "extend"` supports video inputs ONLY (`reference_video_urls`); images and audio are rejected in GA.',
+      );
     }
     if (ratio !== 'adaptive') {
       throw new HappyWanValidationError('`reference_task_type: "extend"` requires `ratio: "adaptive"`.');
@@ -131,7 +146,7 @@ export function validateHappyWanPayload(input) {
 
   const payload = {
     model: input.model ?? 'happywan',
-    prompt: input.prompt.trim(),
+    ...(typeof input.prompt === 'string' && input.prompt.trim() ? { prompt: input.prompt.trim() } : {}),
     resolution,
     ratio,
     duration,
@@ -175,7 +190,7 @@ export async function createHappyWanTask(input, options = {}) {
   if (!res.ok) {
     throw new Error(`HappyWan submit failed (HTTP ${res.status}): ${JSON.stringify(body)}`);
   }
-  const taskId = body.task_id ?? body.taskId ?? body.id ?? body.data?.task_id;
+  const taskId = body.data?.taskId ?? body.data?.task_id ?? body.taskId ?? body.task_id ?? body.id;
   if (!taskId) {
     throw new Error(`Unexpected response without task_id: ${JSON.stringify(body)}`);
   }
@@ -214,11 +229,14 @@ export async function generateHappyWanVideo(input, options = {}) {
 
     if (['completed', 'succeeded', 'success'].includes(state)) {
       const videoUrl =
+        status.data?.resultUrls?.[0] ??
+        status.resultUrls?.[0] ??
         status.video_url ??
         status.output?.video_url ??
         status.data?.video_url ??
         status.result?.video_url;
-      return { taskId, state, videoUrl, raw: status };
+      const lastFrameUrl = status.data?.lastFrameUrl ?? status.output?.last_frame_url ?? null;
+      return { taskId, state, videoUrl, lastFrameUrl, raw: status };
     }
     if (['failed', 'error', 'canceled', 'cancelled'].includes(state)) {
       throw new Error(`HappyWan task ${taskId} failed (0 charge): ${JSON.stringify(status)}`);
@@ -284,7 +302,22 @@ function runSelfTest() {
     HappyWanValidationError,
   );
 
-  console.log('happywan-api Node.js SDK self-test: 5/5 checks passed.');
+  // 6. Reject extend with image/audio attachments + accept 20,000+ char prompts up to 25,000
+  assert.throws(
+    () =>
+      validateHappyWanPayload({
+        prompt: 'Continue shot',
+        reference_task_type: 'extend',
+        reference_video_urls: ['https://example.com/in.mp4'],
+        reference_image_urls: ['https://example.com/char.png'],
+        ratio: 'adaptive',
+      }),
+    HappyWanValidationError,
+  );
+  const longOk = validateHappyWanPayload({ prompt: 'a'.repeat(24500), model: 'happywan-prime' });
+  assert.equal(longOk.model, 'happywan-prime');
+
+  console.log('happywan-api Node.js SDK self-test: 7/7 checks passed.');
 }
 
 async function runCli(argv) {
@@ -306,7 +339,8 @@ Usage:
   APIMODELS_API_KEY=sk-... npx happywan-api --prompt "..." [options]
 
 Options:
-  -p, --prompt <text>         Video & audio description (up to 2,000 chars)
+  -p, --prompt <text>         Video & audio description (up to 25,000 chars)
+  --model <happywan|happywan-prime>  Standard or Prime speed pool (default: happywan)
   --duration <2..45|-1>       Duration in seconds (default: 5)
   --resolution <480P|720P|1080P>  Output resolution (default: 720P)
   --ratio <adaptive|21:9|16:9|4:3|1:1|3:4|9:16>  Aspect ratio (default: 16:9)
@@ -320,6 +354,7 @@ Options:
   }
 
   const input = {
+    model: getArg('--model') ?? 'happywan',
     prompt,
     duration: getArg('--duration') ? Number(getArg('--duration')) : 5,
     resolution: getArg('--resolution') ?? '720P',

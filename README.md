@@ -2,10 +2,10 @@
 
 **English** | [简体中文](./README.zh-CN.md)
 
-Zero-dependency **TypeScript / Node.js 18+** and **Python 3.9+** SDK, CLI, and pre-flight schema validator for **HappyWan** (`happywan` / `happywan-preview`, Alibaba's Wan 4.0 multimodal AI video generation model): **2 to 45 second** continuous single-pass MP4/MOV video synthesis with **native synchronized audio**, **First-Frame**, **First + Last Frame**, **Last-Frame-Only**, **up to 70 multimodal reference assets** (50 images + 10 video clips + 10 audio tracks), and **1080p video edit & extend**.
+Zero-dependency **TypeScript / Node.js 18+** and **Python 3.9+** SDK, CLI, and pre-flight schema validator for **HappyWan** (`happywan` Standard & `happywan-prime` high-speed Prime, Alibaba's Wan 4.0 GA multimodal AI video generation model): **2 to 45 second** continuous single-pass MP4/MOV video synthesis (prompts up to **25,000 characters**) with **native synchronized audio**, **First-Frame**, **First + Last Frame**, **Last-Frame-Only**, **up to 70 multimodal reference assets** (50 images + 10 video clips + 10 audio tracks), watermark-free `lastFrameUrl`, and **1080p video edit & extend**.
 
 - **Try HappyWan Online (No Code Browser Studio):** [**https://happywan4.video**](https://happywan4.video) — 4 interactive modes (`Text`, `Image`, `First+Last`, `Last Frame`), 2–45s duration, 7 aspect ratios including `21:9`, 75 one-time welcome credits for eligible new Google accounts (1× 5s 720p or 9s 480p clip), and 0 charge on failed renders.
-- **Get Instant REST API Keys (No Enterprise Cloud KYB):** [**https://apimodels.app/models/happywan**](https://apimodels.app/models/happywan) ([API Docs](https://apimodels.app/docs/happywan) · [Schema & Pitfall Guide](https://happywan4.video/happywan-api)) — Generally available in production (`model: "happywan"`), billed strictly per succeeded second (`$0.064/s` 480P · `$0.127/s` 720P · `$0.253/s` 1080P).
+- **50-Image Omni-Reference Web Playground & Instant REST API Keys (No Enterprise Cloud KYB):** [**https://apimodels.app/models/happywan**](https://apimodels.app/models/happywan) ([Official Usage & Prompt Guide](https://apimodels.app/happywan-guide) · [API Docs](https://apimodels.app/docs/happywan) · [184 Verified Clips & Prompts](https://apimodels.app/happywan-prompts)) — Permanently live in General Availability (no preview cutoff date), billed strictly per succeeded second: Standard (`model: "happywan"`) at **`$0.0625/s` 480P · `$0.125/s` 720P · `$0.25/s` 1080P**, or Prime high-speed pool (`model: "happywan-prime"`) at **`$0.0971/s` · `$0.20/s` · `$0.40/s`** output (`$0.0583 / $0.12 / $0.24/s` on input reference video).
 
 ---
 
@@ -14,7 +14,7 @@ Zero-dependency **TypeScript / Node.js 18+** and **Python 3.9+** SDK, CLI, and p
 | Access Option | Best For | Modes Supported | Pricing (Verified 2026-12-08) | Enterprise KYB Required? |
 | :--- | :--- | :--- | :--- | :--- |
 | **[HappyWan Web Studio (`happywan4.video`)](https://happywan4.video)** | Creators, filmmakers & marketers in browser | Text-to-Video, First-Frame, First+Last Frame, [Last-Frame-Only](https://happywan4.video/happywan-image-to-video) (2–45s + synced audio) | **8 / 15 / 30 credits/s** (480p / 720p / 1080p); **75 free welcome credits**; packs from **$11.90** ([Pricing](https://happywan4.video/pricing)) | **No** (1-click Google Sign-In) |
-| **[apimodels.app REST API](https://apimodels.app/models/happywan)** | Independent developers & SaaS backends | All 4 frame modes **plus** 50-image / 10-video / 10-audio `reference`, 1080p `edit`, `extend`, `mov`, `return_last_frame` | **$0.064/s** (480P) · **$0.127/s** (720P) · **$0.253/s** (1080P); failed tasks **$0** | **No** (instant API key) |
+| **[apimodels.app Playground & REST API](https://apimodels.app/models/happywan)** | Creators (50-image web UI) & SaaS backends | Browser Playground (T2V, Frames, ≤50 ref images) **plus** REST API 70-asset `reference`, 1080p `edit`, `extend`, `mov`, clean `lastFrameUrl` | **Standard:** **$0.0625/s** (480P) · **$0.125/s** (720P) · **$0.25/s** (1080P); **Prime:** $0.0971 / $0.20 / $0.40/s; failed **$0** | **No** (instant account & API key, permanent GA) |
 | **Alibaba Cloud Model Studio** | Enterprise teams already on Alibaba Cloud | Full upstream `input.media[]` DashScope schema (`ap-southeast-1`) | Regional cloud metering (note: omitted resolution defaults to 1080P) | **Yes** (cloud account & regional setup) |
 
 > **Production Availability Note:** Both `https://happywan4.video` and `https://apimodels.app/models/happywan` run HappyWan in **active general availability** (no preview cutoff date).
@@ -27,7 +27,7 @@ HappyWan generation is asynchronous: submit a `POST` job to receive a `task_id`,
 
 ```bash
 # 1) Submit a 10-second 21:9 cinematic clip with native synchronized audio
-curl -X POST https://api.apimodels.app/api/v1/video/generations \
+curl -X POST https://api.apimodels.app/v1/video/generations \
   -H "Authorization: Bearer $APIMODELS_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -40,7 +40,7 @@ curl -X POST https://api.apimodels.app/api/v1/video/generations \
   }'
 
 # 2) Poll status until state === "completed"
-curl "https://api.apimodels.app/api/v1/video/generations?task_id=YOUR_TASK_ID" \
+curl "https://api.apimodels.app/v1/video/generations?task_id=YOUR_TASK_ID" \
   -H "Authorization: Bearer $APIMODELS_API_KEY"
 ```
 
@@ -130,7 +130,7 @@ Migrating from **Wan 3.0** ([full Wan 3.0 → HappyWan diff](https://happywan4.v
 2. **Strict `ratio` enum:** Only `adaptive`, `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, and `9:16` are valid. Passing `"auto"` or `"2:1"` returns HTTP 400.
 3. **Frame vs. Reference Mutual Exclusion:** You cannot combine `first_frame_url` / `last_frame_url` with `reference_image_urls` / `reference_video_urls` / `reference_audio_urls` in the same request.
 4. **Video `edit` constraints:** `reference_task_type: "edit"` requires `reference_video_urls` (≥1 clip), `ratio: "adaptive"`, and `duration: -1` (matches input length).
-5. **Video `extend` constraints:** `reference_task_type: "extend"` requires `reference_video_urls` (≥1 clip) and `ratio: "adaptive"`. Note that tasks with input videos bill `input_video_seconds + output_video_seconds`.
+5. **Video `extend` constraints:** `reference_task_type: "extend"` requires `reference_video_urls` (1–10 video clips ONLY; images and audio are rejected in GA) and `ratio: "adaptive"`. Note that tasks with input videos bill `input_video_seconds + output_video_seconds` (40% lower on input video in `happywan-prime`).
 
 ---
 
@@ -143,7 +143,9 @@ Migrating from **Wan 3.0** ([full Wan 3.0 → HappyWan diff](https://happywan4.v
 - **HappyWan vs. Seedance 2.5 Comparison:** [https://happywan4.video/happywan-vs-seedance-2-5](https://happywan4.video/happywan-vs-seedance-2-5)
 - **Free Credits & Per-Second Cost Calculator:** [https://happywan4.video/happywan-free](https://happywan4.video/happywan-free)
 - **Structured AI & Product Facts (`/ai-info`):** [https://happywan4.video/ai-info](https://happywan4.video/ai-info) · [`llms.txt`](https://happywan4.video/llms.txt)
-- **Developer REST API Keys & Docs:** [https://apimodels.app/models/happywan](https://apimodels.app/models/happywan) · [https://apimodels.app/docs/happywan](https://apimodels.app/docs/happywan)
+- **Official HappyWan Usage & Prompting Guide (EN/ZH/ES/PT):** [https://apimodels.app/happywan-guide](https://apimodels.app/happywan-guide)
+- **184 Verified Community Clips & Prompts:** [https://apimodels.app/happywan-prompts](https://apimodels.app/happywan-prompts) · [Engineering Review](https://apimodels.app/happywan-review)
+- **Developer Playground, REST API Keys & Docs:** [https://apimodels.app/models/happywan](https://apimodels.app/models/happywan) · [https://apimodels.app/docs/happywan](https://apimodels.app/docs/happywan)
 
 ## Disclaimer
 
