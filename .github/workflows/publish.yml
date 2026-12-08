@@ -1,52 +1,117 @@
-name: Publish to npm & PyPI
+name: CI & Package Release (npm + PyPI)
 
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      publish_registries:
+        description: 'Attempt npm & PyPI registry publish (requires NPM_TOKEN or Trusted Publisher)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+permissions:
+  contents: read
 
 jobs:
-  test:
+  test-and-pack:
+    name: Test (Node.js + Python) & Build Packages
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: npm test
+
+      - name: Run Node.js & Python SDK self-tests
+        run: npm test
+
+      - name: Build npm tarball & Python wheel/sdist
+        run: |
+          mkdir -p dist
+          npm pack --pack-destination dist
+          python -m pip install --upgrade pip build
+          python -m build --outdir dist
+          ls -lh dist/
+
+      - name: Upload built npm & PyPI packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: happywan-packages
+          path: dist/*
 
   publish-npm:
-    needs: test
-    if: github.event_name == 'release'
+    name: Publish to npm
+    needs: test-and-pack
+    if: github.event_name == 'release' || inputs.publish_registries == 'true'
     runs-on: ubuntu-latest
+    env:
+      NPM_TOKEN_PRESENT: ${{ secrets.NPM_TOKEN != '' }}
     permissions:
       contents: read
       id-token: write
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
-      - run: npm publish --provenance --access public
+
+      - name: Publish to npm (when NPM_TOKEN is configured)
+        if: env.NPM_TOKEN_PRESENT == 'true'
+        run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
+      - name: Skip notice when NPM_TOKEN is not set
+        if: env.NPM_TOKEN_PRESENT != 'true'
+        run: |
+          echo "### npm publish skipped (no \`NPM_TOKEN\` secret configured yet)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Add \`NPM_TOKEN\` in **Settings -> Secrets and variables -> Actions** and re-run this workflow to publish \`happywan\` to npmjs.com." >> "$GITHUB_STEP_SUMMARY"
+
   publish-pypi:
-    needs: test
-    if: github.event_name == 'release'
+    name: Publish to PyPI
+    needs: test-and-pack
+    if: github.event_name == 'release' || inputs.publish_registries == 'true'
     runs-on: ubuntu-latest
+    env:
+      PYPI_READY: ${{ secrets.PYPI_API_TOKEN != '' || vars.PYPI_TRUSTED_PUBLISHER == 'true' }}
     permissions:
+      contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/download-artifact@v4
         with:
-          python-version: '3.12'
-      - run: pip install build && python -m build
-      - uses: pypa/gh-action-pypi-publish@release/v1
+          name: happywan-packages
+          path: dist
+          pattern: 'happywan-*'
+
+      - name: Keep Python sdist & wheel only
+        run: rm -f dist/*.tgz && ls -lh dist/
+
+      - name: Publish to PyPI via API token or Trusted Publisher
+        if: env.PYPI_READY == 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
         with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
           skip-existing: true
+
+      - name: Skip notice when PyPI credentials are not set
+        if: env.PYPI_READY != 'true'
+        run: |
+          echo "### PyPI publish skipped (no \`PYPI_API_TOKEN\` secret or \`PYPI_TRUSTED_PUBLISHER=true\` variable yet)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Add \`PYPI_API_TOKEN\` (or register \`apimodels/happywan-sdk\` as a PyPI Trusted Publisher and set repo variable \`PYPI_TRUSTED_PUBLISHER=true\`) to publish \`happywan\` to pypi.org." >> "$GITHUB_STEP_SUMMARY"
