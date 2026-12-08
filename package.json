@@ -1,6 +1,6 @@
 {
   "name": "happywan",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency TypeScript/Node.js & Python SDK, CLI, and schema validator for HappyWan (Wan 4.0) 2-45s multimodal AI video generation with native synced audio, First/Last-Frame control, 70-asset references, and 1080p video edit/extend.",
   "type": "module",
   "main": "./src/index.mjs",

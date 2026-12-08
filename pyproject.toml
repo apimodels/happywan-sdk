@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "happywan"
-version = "1.0.0"
+version = "1.0.1"
 description = "Zero-dependency Python 3.9+ SDK, CLI, and schema validator for Alibaba HappyWan (Wan 4.0) 2-45s multimodal AI video generation with native synced audio, First/Last-Frame control, 70-asset references, and 1080p video edit/extend."
 readme = "README.md"
 license = { text = "MIT" }
