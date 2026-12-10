@@ -1,5 +1,7 @@
 # HappyWan API & Online Studio Guide — TypeScript & Python SDK (Wan 4.0)
 
+> **Limited-Time 10% Off Official Price (until `2026-12-14 00:00 UTC`):** Both `happywan` Standard (**480P `$0.045/s` · 720P `$0.09/s` · 1080P `$0.18/s`**, regular GA `$0.05/$0.10/$0.20/s`) and `happywan-prime` Prime (**`$0.07344/$0.1512/$0.3024/s`** out) settle automatically at 90% of official rates across the SDK, [Web Playground](https://apimodels.app/models/happywan), [Creator MCP Studio (`/mcp`)](https://apimodels.app/mcp), and ComfyUI!
+
 **English** | [简体中文](./README.zh-CN.md)
 
 Zero-dependency **TypeScript / Node.js 18+** and **Python 3.9+** SDK, CLI, and pre-flight schema validator for **HappyWan** (`happywan` Standard & `happywan-prime` high-speed Prime, Alibaba's Wan 4.0 GA multimodal AI video generation model): **2 to 45 second** continuous single-pass MP4/MOV video synthesis (prompts up to **25,000 characters**) with **native synchronized audio**, **First-Frame**, **First + Last Frame**, **Last-Frame-Only**, **up to 70 multimodal reference assets** (50 images + 10 video clips + 10 audio tracks), watermark-free `lastFrameUrl`, and **1080p video edit & extend**.
