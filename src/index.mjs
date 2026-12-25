@@ -2,9 +2,8 @@
 /**
  * happywan-api — Zero-dependency Node.js / TypeScript ESM SDK & CLI for HappyWan (Wan 4.0)
  *
- * - Browser Studio (no-code): https://happywan4.video
- * - REST API Gateway & Keys:  https://apimodels.app/models/happywan
- * - API Parameter Reference:  https://happywan4.video/happywan-api
+ * - Web Playground & Keys:    https://apimodels.app/models/happywan
+ * - API Parameter Reference:  https://apimodels.app/docs/happywan
  */
 
 import fs from 'node:fs/promises';
@@ -46,7 +45,7 @@ export function validateHappyWanPayload(input) {
   for (const forbidden of ['seed', 'prompt_extend', 'promptExtend']) {
     if (forbidden in input && input[forbidden] !== undefined) {
       throw new HappyWanValidationError(
-        `HappyWan rejects "${forbidden}" with HTTP 400. Strip legacy Wan 3.0 "${forbidden}" before submitting (see https://happywan4.video/happywan-vs-wan-3).`,
+        `HappyWan rejects "${forbidden}" with HTTP 400. Strip legacy Wan 3.0 "${forbidden}" before submitting (see https://apimodels.app/docs/happywan).`,
       );
     }
   }
@@ -171,7 +170,7 @@ export async function createHappyWanTask(input, options = {}) {
   const apiKey = options.apiKey ?? process.env.APIMODELS_API_KEY;
   if (!apiKey) {
     throw new Error(
-      'Missing APIMODELS_API_KEY. Create an API key at https://apimodels.app/models/happywan or test visually at https://happywan4.video.',
+      'Missing APIMODELS_API_KEY. Create an API key or test visually at https://apimodels.app/models/happywan.',
     );
   }
   const baseUrl = options.baseUrl ?? DEFAULT_BASE_URL;
@@ -261,12 +260,12 @@ function runSelfTest() {
   // 2. Valid Last-Frame-Only payload
   const p2 = validateHappyWanPayload({
     prompt: 'A paper lantern drifts across misty water and settles into the ending frame.',
-    last_frame_url: 'https://happywan4.video/logo.png',
+    last_frame_url: 'https://example.com/logo.png',
     duration: 5,
     resolution: '480P',
     ratio: 'adaptive',
   });
-  assert.equal(p2.last_frame_url, 'https://happywan4.video/logo.png');
+  assert.equal(p2.last_frame_url, 'https://example.com/logo.png');
 
   // 3. Reject legacy seed & prompt_extend
   assert.throws(
@@ -332,8 +331,7 @@ async function runCli(argv) {
   const prompt = getArg('--prompt') ?? getArg('-p');
   if (!prompt || argv.includes('--help') || argv.includes('-h')) {
     console.log(`happywan-api CLI (Alibaba HappyWan / Wan 4.0)
-Browser Studio: https://happywan4.video
-API Keys:       https://apimodels.app/models/happywan
+Playground & API Keys: https://apimodels.app/models/happywan
 
 Usage:
   APIMODELS_API_KEY=sk-... npx happywan-api --prompt "..." [options]

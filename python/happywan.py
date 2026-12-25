@@ -2,9 +2,8 @@
 """
 happywan.py — Zero-dependency Python 3.9+ SDK & CLI for HappyWan (Alibaba Wan 4.0)
 
-- Zero-code Browser Studio: https://happywan4.video
-- REST API Keys & Docs:     https://apimodels.app/models/happywan
-- Parameter Specification:  https://happywan4.video/happywan-api
+- Web Playground & Keys:    https://apimodels.app/models/happywan
+- Parameter Specification:  https://apimodels.app/docs/happywan
 """
 
 from __future__ import annotations
@@ -35,7 +34,7 @@ def validate_payload(data: Dict[str, Any]) -> Dict[str, Any]:
         if forbidden in data and data[forbidden] is not None:
             raise HappyWanValidationError(
                 f'HappyWan rejects "{forbidden}" with HTTP 400. '
-                f"Remove legacy Wan 3.0 '{forbidden}' (https://happywan4.video/happywan-vs-wan-3)."
+                f"Remove legacy Wan 3.0 '{forbidden}' (https://apimodels.app/docs/happywan)."
             )
 
     prompt = data.get("prompt")
@@ -141,7 +140,7 @@ def _request_json(url: str, api_key: str, payload: Optional[Dict[str, Any]] = No
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Accept": "application/json",
-        "User-Agent": "happywan-api-python/1.0 (+https://happywan4.video)",
+        "User-Agent": "happywan-api-python/1.0 (+https://apimodels.app/docs/happywan)",
     }
     body = None
     method = "GET"
@@ -167,8 +166,7 @@ def submit_task(
     key = api_key or os.environ.get("APIMODELS_API_KEY")
     if not key:
         raise RuntimeError(
-            "Missing APIMODELS_API_KEY. Create one at https://apimodels.app/models/happywan "
-            "or generate without code at https://happywan4.video."
+            "Missing APIMODELS_API_KEY. Create one or run in the browser playground at https://apimodels.app/models/happywan."
         )
     validated = validate_payload(data)
     res = _request_json(base_url, key, validated)

@@ -36,8 +36,7 @@
     "last-frame-video",
     "video-generation-api",
     "mcp",
-    "apimodels",
-    "happywan4"
+    "apimodels"
   ],
   "homepage": "https://apimodels.app/docs/happywan",
   "repository": {

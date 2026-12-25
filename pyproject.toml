@@ -39,7 +39,7 @@ classifiers = [
 [project.urls]
 Homepage = "https://apimodels.app/docs/happywan"
 Documentation = "https://apimodels.app/happywan-guide"
-Playground = "https://happywan4.video"
+Playground = "https://apimodels.app/models/happywan"
 Repository = "https://github.com/apimodels/happywan-sdk"
 Issues = "https://github.com/apimodels/happywan-sdk/issues"
 
